@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="ml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>പൈസ വാലറ്റ്</title>
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#161e33; --panel2:#1f2a47; --text:#f8fafc; --muted:#cbd5e1;
+      --blue1:#2563eb; --blue2:#4f46e5; --green:#0f766e; --accent:#22c55e;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);padding-bottom:78px}
+    .hero{background:linear-gradient(160deg,var(--blue1),var(--blue2));padding:18px 16px 14px;border-bottom-left-radius:22px;border-bottom-right-radius:22px}
+    .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .hero h1{margin:0;font-size:22px}
+    .hero p{margin:4px 0 0;font-size:12px;opacity:.9}
+    .btn-green{background:var(--green);color:#fff;border:none;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer}
+    .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+    .kpi-card{border-radius:16px;padding:12px;min-height:132px}
+    .kpi-left{background:#fff;color:#0f172a}
+    .kpi-right{background:rgba(255,255,255,.16);backdrop-filter:blur(6px)}
+    .kpi-val{font-size:26px;font-weight:800;margin-top:6px}
+    .month-bar{display:flex;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.22);font-size:13px}
+    .wrap{padding:14px}
+    .card{background:var(--panel);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px;margin-bottom:12px}
+    .wide-btn{width:100%;background:var(--green);color:#fff;border:none;border-radius:12px;padding:13px;font-weight:700;font-size:15px;cursor:pointer;margin-bottom:12px}
+    .cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .cat-btn{background:var(--panel2);border:1.5px solid transparent;border-radius:14px;padding:14px 8px;color:#fff;font-weight:700;cursor:pointer;text-align:center}
+    .cat-btn.active{border-color:#60a5fa;background:#1d3557}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+    .row:last-child{border-bottom:none}
+    input,select{background:#0b1020;color:#fff;border:1px solid #334155;border-radius:10px;padding:8px 10px}
+    .pill{background:#2563eb;color:#fff;border:none;border-radius:8px;padding:7px 11px;font-weight:700;cursor:pointer}
+    .toggle{background:#16a34a;color:#fff;border:none;border-radius:999px;padding:7px 12px;font-weight:700;cursor:pointer}
+    .toggle.off{background:#475569}
+    .tag{background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:8px;padding:5px 9px;font-size:12px;cursor:pointer}
+    .tag.sel{background:#2563eb;border-color:#60a5fa}
+    .nav{position:fixed;left:0;right:0;bottom:0;background:#0f172a;border-top:1px solid #1e293b;display:grid;grid-template-columns:repeat(6,1fr);padding:6px 4px}
+    .nav button{background:none;border:none;color:var(--muted);font-size:11px;padding:6px 2px;border-radius:10px;cursor:pointer}
+    .nav button.active{background:#2563eb;color:#fff;font-weight:700}
+    .hidden{display:none}
+    .muted{color:var(--muted);font-size:13px}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+    .modal.open{display:flex}
+    .modal-box{background:var(--panel);border-radius:16px;padding:16px;width:100%;max-width:380px}
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <div class="hero-top">
+      <div>
+        <h1>👛 പൈസ വാലറ്റ്</h1>
+        <p>ബാക്കി തുക അടുത്ത ദിവസത്തേക്ക് ചേരും</p>
+      </div>
+      <button class="btn-green" onclick="openTxModal('income')">+ വരവ്</button>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-left">
+        <div style="font-size:13px;font-weight:700">ചെലവാക്കാനുള്ളത്</div>
+        <div class="kpi-val" id="k-avail">₹0</div>
+        <svg viewBox="0 0 140 65" style="width:100%;margin-top:6px">
+          <path d="M15 58 A55 55 0 0 1 75 6" fill="none" stroke="#16a34a" stroke-width="11" stroke-linecap="round"/>
+          <path d="M78 6 A55 55 0 0 1 118 28" fill="none" stroke="#f97316" stroke-width="11" stroke-linecap="round"/>
+          <path d="M120 32 A55 55 0 0 1 125 58" fill="none" stroke="#ef4444" stroke-width="11" stroke-linecap="round"/>
+          <line id="gauge-needle" x1="70" y1="58" x2="26" y2="58" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="kpi-card kpi-right">
+        <div style="font-size:13px;font-weight:700">ആകെ സേവിങ്സ്</div>
+        <div class="kpi-val" id="k-sav">₹0</div>
+      </div>
+    </div>
+    <div class="month-bar">
+      <span id="k-inc">ഈ മാസം വരവ്: ₹0</span>
+      <span id="k-exp">ഈ മാസം ചെലവ്: ₹0</span>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <!-- 1. ചെലവ് -->
+    <div id="tab-expense" class="tab">
+      <button class="wide-btn" onclick="openTxModal('income_sav')">+ വരവ് & സേവിങ്സ് ചേർക്കുക</button>
+      <div class="card">
+        <div class="row" style="padding-top:0">
+          <b>ചെലവ് രേഖപ്പെടുത്തുക</b>
+          <button class="pill" onclick="addCategoryPrompt()">+ പുതിയത്</button>
+        </div>
+        <div class="cat-grid" id="cat-grid"></div>
+        <div id="limit-hint" class="muted" style="margin-top:10px">ലിമിറ്റ് വെച്ചിട്ടില്ല</div>
+      </div>
+    </div>
+
+    <!-- 2. ലിമിറ്റ് -->
+    <div id="tab-limit" class="tab hidden">
+      <div class="card">
+        <b>🎯 മാസ ലിമിറ്റ്</b>
+        <div id="limit-list" style="margin-top:8px"></div>
+      </div>
+    </div>
+
+    <!-- 3. കണക്ക് -->
+    <div id="tab-ledger" class="tab hidden">
+      <div class="card">
+        <div class="row" style="padding-top:0">
+          <b>📖 കണക്ക് വിവരങ്ങൾ</b>
+          <span class="muted" id="tx-count">0 എൻട്രികൾ</span>
+        </div>
+        <div id="tx-list" class="muted">കണക്കുകൾ ഒന്നും ചേർത്തിട്ടില്ല.</div>
+      </div>
+    </div>
+
+    <!-- 4. ബിൽ -->
+    <div id="tab-bills" class="tab hidden">
+      <div class="card">
+        <b>🧾 മാസ ബില്ലുകൾ</b>
+        <div class="muted" id="bill-progress" style="margin:4px 0 8px">0 / 3 ബില്ലുകൾ കൊടുത്തു</div>
+        <div id="bill-list"></div>
+        <div class="row" style="margin-top:8px">
+          <input id="new-bill-name" placeholder="പുതിയ ബിൽ" style="flex:1" />
+          <button class="pill" onclick="addBill()">ചേർക്കുക</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. ടേബിൾ -->
+    <div id="tab-table" class="tab hidden">
+      <div class="card">
+        <b>📊 മാസ കണക്ക്</b>
+        <div id="table-body" class="muted" style="margin-top:8px">കണക്കുകൾ ഇല്ല.</div>
+      </div>
+    </div>
+
+    <!-- 6. അമ്മ -->
+    <div id="tab-mom" class="tab hidden">
+      <div class="card">
+        <b>👩 അമ്മയിൽ നിന്ന് വാങ്ങിയത്</b>
+        <div class="row"><span>തീയിതി / ഇനം</span><b>തുക</b></div>
+        <div id="mom-list"></div>
+        <div class="row"><span>ഈ മാസം</span><b id="mom-month">₹0</b></div>
+        <div class="row"><span>ഇതുവരെ ആകെ</span><b id="mom-total">₹0</b></div>
+        <div class="row">
+          <input id="mom-amt" type="number" placeholder="തുക (₹)" style="flex:1" />
+          <button class="pill" onclick="addMom()">ചേർക്കുക</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <nav class="nav">
+    <button class="active" data-tab="expense" onclick="switchTab('expense',this)">ചെലവ്</button>
+    <button data-tab="limit" onclick="switchTab('limit',this)">ലിമിറ്റ്</button>
+    <button data-tab="ledger" onclick="switchTab('ledger',this)">കണക്ക്</button>
+    <button data-tab="bills" onclick="switchTab('bills',this)">ബിൽ</button>
+    <button data-tab="table" onclick="switchTab('table',this)">ടേബിൾ</button>
+    <button data-tab="mom" onclick="switchTab('mom',this)">അമ്മ</button>
+  </nav>
+
+  <div class="modal" id="tx-modal">
+    <div class="modal-box">
+      <h3 id="modal-title" style="margin:0 0 10px">എൻട്രി ചേർക്കുക</h3>
+      <select id="m-type" style="width:100%;margin-bottom:8px">
+        <option value="income">വരവ്</option>
+        <option value="savings">സേവിങ്സ്</option>
+        <option value="expense">ചെലവ്</option>
+      </select>
+      <input id="m-cat" placeholder="വിഭാഗം" style="width:100%;margin-bottom:8px" />
+      <input id="m-amt" type="number" placeholder="തുക (₹)" style="width:100%;margin-bottom:10px" />
+      <div style="display:flex;gap:8px">
+        <button class="pill" style="flex:1" onclick="saveModalTx()">സേവ്</button>
+        <button class="tag" onclick="closeModal()">റദ്ദാക്കുക</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const KEY = "paisa_wallet_kiran_v1";
+const defaultState = {
+  cats: [
+    {id:"tea",name:"ചായ",icon:"☕",limit:0,on:true},
+    {id:"food",name:"ഭക്ഷണം",icon:"🍽️",limit:0,on:true},
+    {id:"travel",name:"യാത്ര",icon:"🚌",limit:0,on:true},
+    {id:"bills",name:"ബില്ലുകൾ",icon:"🧾",limit:0,on:true},
+    {id:"other",name:"മറ്റുള്ളവ",icon:"🛍️",limit:0,on:true}
+  ],
+  activeCat: "tea",
+  txs: [],
+  bills: [
+    {id:"eb",name:"കറണ്ട് ബിൽ",icon:"⚡",paid:false,amt:"",payer:"mine"},
+    {id:"rent",name:"വീട്ടു വാടക",icon:"🏠",paid:false,amt:"",payer:"mine"},
+    {id:"water",name:"വെള്ളക്കരം",icon:"💧",paid:false,amt:"",payer:"mine"}
+  ],
+  mom: []
+};
+let state = JSON.parse(localStorage.getItem(KEY) || "null") || defaultState;
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+function switchTab(name, el){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.add("hidden"));
+  document.getElementById("tab-"+name).classList.remove("hidden");
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+  if(el) el.classList.add("active");
+  render();
+}
+
+function openTxModal(mode, catName=""){
+  const sel = document.getElementById("m-type");
+  sel.value = mode === "expense" ? "expense" : "income";
+  document.getElementById("m-cat").value = catName || (mode==="savings"?"സേവിങ്സ്":"വരവ്");
+  document.getElementById("m-amt").value = "";
+  document.getElementById("modal-title").textContent = mode==="expense"?"ചെലവ് ചേർക്കുക":"വരവ് / സേവിങ്സ് ചേർക്കുക";
+  document.getElementById("tx-modal").classList.add("open");
+}
+function closeModal(){ document.getElementById("tx-modal").classList.remove("open"); }
+
+function saveModalTx(){
+  const amt = Number(document.getElementById("m-amt").value);
+  if(!amt) return;
+  const type = document.getElementById("m-type").value;
+  const cat = document.getElementById("m-cat").value.trim() || type;
+  state.txs.push({type, cat, amt, date:new Date().toLocaleDateString("en-IN")});
+  save(); closeModal(); render();
+}
+
+function addCategoryPrompt(){
+  const name = prompt("പുതിയ കാറ്റഗറിയുടെ പേര്:");
+  if(!name) return;
+  state.cats.push({id:"c_"+Date.now(), name:name.trim(), icon:"📌", limit:0, on:true});
+  save(); render();
+}
+
+function setLimit(id){
+  const val = Number(document.getElementById("lim-"+id).value || 0);
+  const c = state.cats.find(x=>x.id===id);
+  if(c){ c.limit = val; save(); render(); }
+}
+function toggleLimit(id){
+  const c = state.cats.find(x=>x.id===id);
+  if(c){ c.on = !c.on; save(); render(); }
+}
+
+function addBill(){
+  const inp = document.getElementById("new-bill-name");
+  const name = inp.value.trim();
+  if(!name) return;
+  state.bills.push({id:"b_"+Date.now(), name, icon:"🧾", paid:false, amt:"", payer:"mine"});
+  inp.value = ""; save(); render();
+}
+function setBillAmt(id, v){ const b = state.bills.find(x=>x.id===id); if(b){ b.amt=v; b.paid=Number(v)>0; save(); render(); } }
+function setPayer(id, p){ const b = state.bills.find(x=>x.id===id); if(b){ b.payer=p; save(); render(); } }
+function removeBill(id){ state.bills = state.bills.filter(x=>x.id!==id); save(); render(); }
+
+function addMom(){
+  const amt = Number(document.getElementById("mom-amt").value);
+  if(!amt) return;
+  state.mom.push({amt, date:new Date().toLocaleDateString("en-IN")});
+  document.getElementById("mom-amt").value = "";
+  save(); render();
+}
+
+function render(){
+  let inc=0, exp=0, sav=0;
+  state.txs.forEach(t=>{
+    if(t.type==="income") inc += t.amt;
+    if(t.type==="expense") exp += t.amt;
+    if(t.type==="savings") sav += t.amt;
+  });
+  const avail = Math.max(0, inc - exp - sav);
+  document.getElementById("k-avail").textContent = "₹"+avail;
+  document.getElementById("k-sav").textContent = "₹"+sav;
+  document.getElementById("k-inc").textContent = "ഈ മാസം വരവ്: ₹"+inc;
+  document.getElementById("k-exp").textContent = "ഈ മാസം ചെലവ്: ₹"+exp;
+
+  const grid = document.getElementById("cat-grid");
+  grid.innerHTML = "";
+  state.cats.forEach(c=>{
+    const b = document.createElement("button");
+    b.className = "cat-btn" + (state.activeCat===c.id?" active":"");
+    b.innerHTML = `<div style="font-size:20px">${c.icon}</div><div>${c.name}</div>`;
+    b.onclick = ()=>{ state.activeCat=c.id; save(); openTxModal("expense", c.name); };
+    grid.appendChild(b);
+  });
+  const curCat = state.cats.find(c=>c.id===state.activeCat);
+  document.getElementById("limit-hint").textContent = (curCat && curCat.on && curCat.limit>0)
+    ? `${curCat.name} ലിമിറ്റ്: ₹${curCat.limit}` : "ലിമിറ്റ് വെച്ചിട്ടില്ല";
+
+  const limList = document.getElementById("limit-list");
+  limList.innerHTML = "";
+  state.cats.forEach(c=>{
+    const spent = state.txs.filter(t=>t.type==="expense"&&t.cat===c.name).reduce((s,x)=>s+x.amt,0);
+    const d = document.createElement("div");
+    d.className = "row";
+    d.innerHTML = `
+      <div><b>${c.icon} ${c.name}</b><div class="muted">${(c.on&&c.limit>0)?`ചെലവ് ₹${spent} / ₹${c.limit}`:"ലിമിറ്റ് ഇല്ല"}</div></div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <input id="lim-${c.id}" type="number" placeholder="₹" value="${c.limit||""}" style="width:74px" />
+        <button class="pill" onclick="setLimit('${c.id}')">വെക്കുക</button>
+        <button class="toggle ${c.on?"":"off"}" onclick="toggleLimit('${c.id}')">${c.on?"ON":"OFF"}</button>
+      </div>`;
+    limList.appendChild(d);
+  });
+
+  document.getElementById("tx-count").textContent = state.txs.length + " എൻട്രികൾ";
+  const txList = document.getElementById("tx-list");
+  txList.innerHTML = state.txs.length ? "" : "കണക്കുകൾ ഒന്നും ചേർത്തിട്ടില്ല.";
+  state.txs.slice().reverse().forEach(t=>{
+    const d = document.createElement("div");
+    d.className = "row";
+    d.innerHTML = `<div><b>${t.cat}</b><div class="muted">${t.date} · ${t.type}</div></div><b>₹${t.amt}</b>`;
+    txList.appendChild(d);
+  });
+
+  const paidCount = state.bills.filter(b=>b.paid).length;
+  document.getElementById("bill-progress").textContent = `${paidCount} / ${state.bills.length} ബില്ലുകൾ കൊടുത്തു`;
+  const billList = document.getElementById("bill-list");
+  billList.innerHTML = "";
+  state.bills.forEach(b=>{
+    const d = document.createElement("div");
+    d.className = "row";
+    d.innerHTML = `
+      <div style="flex:1">
+        <b>${b.icon} ${b.name}</b>
+        <div class="muted" style="color:${b.paid?"#4ade80":"#f87171"}">${b.paid?"✔ ഈ മാസം കൊടുത്തു":"✖ ഈ മാസം കൊടുത്തിട്ടില്ല"}</div>
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <button class="tag ${b.payer==="mine"?"sel":""}" onclick="setPayer('${b.id}','mine')">എന്റെ പൈസ</button>
+          <button class="tag ${b.payer==="mom"?"sel":""}" onclick="setPayer('${b.id}','mom')">അമ്മ</button>
+          <button class="tag" onclick="removeBill('${b.id}')">×</button>
+        </div>
+      </div>
+      <input type="number" placeholder="₹" value="${b.amt}" style="width:82px" onchange="setBillAmt('${b.id}',this.value)" />`;
+    billList.appendChild(d);
+  });
+
+  const tbl = document.getElementById("table-body");
+  if(!state.txs.length){ tbl.textContent = "കണക്കുകൾ ഇല്ല."; }
+  else{
+    const byCat = {};
+    state.txs.filter(t=>t.type==="expense").forEach(t=>byCat[t.cat]=(byCat[t.cat]||0)+t.amt);
+    tbl.innerHTML = Object.entries(byCat).map(([k,v])=>`<div class="row"><span>${k}</span><b>₹${v}</b></div>`).join("") || "ചെലവുകൾ ഇല്ല.";
+  }
+
+  const momTotal = state.mom.reduce((s,x)=>s+x.amt,0);
+  document.getElementById("mom-list").innerHTML = state.mom.map(m=>`<div class="row"><span>${m.date}</span><b>₹${m.amt}</b></div>`).join("");
+  document.getElementById("mom-month").textContent = "₹"+momTotal;
+  document.getElementById("mom-total").textContent = "₹"+momTotal;
+}
+render();
+</script>
+</body>
+</html>
